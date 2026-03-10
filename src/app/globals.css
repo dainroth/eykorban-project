@@ -1,3 +1,7 @@
+/* Slackey font utility */
+.font-slackey {
+  font-family: var(--font-slackey), cursive;
+}
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";

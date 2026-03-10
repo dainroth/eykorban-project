@@ -1,0 +1,117 @@
+"use client";
+import { motion } from "framer-motion";
+import Header from "../content/Header";
+import Roadmap from "../road_map/page";
+
+export default function AboutUsPage() {
+  return (
+    <div className="bg-[#fcf9f3] min-h-screen font-sans">
+      <Header />
+      <main className="pt-32 pb-20 px-6">
+        <div className="max-w-5xl mx-auto">
+          {/* Section 1: The Mission */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            className="mb-32 text-center"
+          >
+            <span className="text-sm uppercase tracking-[0.3em] text-[#e67e56] font-semibold mb-6 block">
+              Support Us
+            </span>
+            <h2 className="font-serif italic text-[50px] md:text-[70px] leading-tight text-[#1a2b56] mb-8">
+              Making hard choices <br /> a little easier.
+            </h2>
+            <p className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
+              I’m working on an exciting app that helps people solve everyday
+              decisions. Building this requires resources, and that’s where you
+              come in.
+            </p>
+          </motion.div>
+
+          {/* Section 2: The Team (Co-founder & Developer) */}
+          <div className="grid md:grid-cols-2 gap-12 mb-32">
+            <TeamMember
+              name="Van Davis"
+              role="Vision & Strategy"
+              img="/founder.jpg"
+              delay={0.2}
+            />
+            <TeamMember
+              name="Moni Rothana"
+              role="Lead Web Developer"
+              img="/developer.jpg"
+              delay={0.4}
+            />
+          </div>
+
+          {/* Section 3: The YouTube Call to Action */}
+          <motion.div
+            className="bg-white border border-gray-100 p-12 rounded-[40px] shadow-sm text-center"
+            initial={{ scale: 0.95, opacity: 0 }}
+            whileInView={{ scale: 1, opacity: 1 }}
+            viewport={{ once: true }}
+          >
+            <h3 className="text-2xl font-serif italic text-[#1a2b56] mb-4">
+              Every view counts.
+            </h3>
+            <p className="text-gray-500 mb-8 max-w-md mx-auto">
+              You can support development simply by watching my live streams on
+              YouTube. It helps us hire more talent and build faster.
+            </p>
+            <div className="flex flex-wrap justify-center gap-4">
+              <a
+                href="https://www.youtube.com/@LyVisss"
+                className="bg-[#ff0000] text-white px-8 py-3 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition-all"
+              >
+                Watch on YouTube
+              </a>
+              <a
+                href="#"
+                className="border border-gray-200 px-8 py-3 rounded-full font-medium hover:bg-gray-50 transition-all"
+              >
+                Check our Roadmap
+              </a>
+            </div>
+          </motion.div>
+        </div>
+        <Roadmap />
+      </main>
+    </div>
+  );
+}
+
+function TeamMember({
+  name,
+  role,
+  img,
+  delay,
+}: {
+  name: string;
+  role: string;
+  img: string;
+  delay: number;
+}) {
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 30 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      transition={{ delay }}
+      viewport={{ once: true }}
+      className="group"
+    >
+      <div className="aspect-[4/5] bg-gray-200 rounded-[30px] overflow-hidden mb-6 relative shadow-2xl">
+        <div className="absolute inset-0 bg-[#e67e56]/10 group-hover:bg-transparent transition-colors duration-500" />
+        <img
+          src={img}
+          alt={name}
+          className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-700 scale-105 group-hover:scale-100"
+        />
+      </div>
+      <h4 className="font-serif italic text-3xl text-[#1a2b56]">{name}</h4>
+      <p className="text-[#e67e56] font-medium tracking-widest text-xs uppercase mt-2">
+        {role}
+      </p>
+    </motion.div>
+  );
+}
