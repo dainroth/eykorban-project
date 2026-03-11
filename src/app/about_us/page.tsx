@@ -2,8 +2,40 @@
 import { motion } from "framer-motion";
 import Header from "../content/Header";
 import Roadmap from "../road_map/page";
+import { useEffect, useRef } from "react";
+import Lenis from "lenis";
+import Footer from "../footer/page";
 
 export default function AboutUsPage() {
+  const roadmapRef = useRef<HTMLDivElement>(null);
+
+  // Initialize Smooth Scroll
+  useEffect(() => {
+    const lenis = new Lenis({
+      duration: 1.2,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: "vertical",
+      gestureOrientation: "vertical",
+      smoothWheel: true,
+    });
+
+    function raf(time: number) {
+      lenis.raf(time);
+      requestAnimationFrame(raf);
+    }
+
+    requestAnimationFrame(raf);
+
+    return () => {
+      lenis.destroy();
+    };
+  }, []);
+
+  const scrollToRoadmap = (e: React.MouseEvent) => {
+    e.preventDefault();
+    roadmapRef.current?.scrollIntoView({ behavior: "smooth" });
+  };
+
   return (
     <div className="bg-[#fcf9f3] min-h-screen font-sans">
       <Header />
@@ -19,7 +51,7 @@ export default function AboutUsPage() {
             <span className="text-sm uppercase tracking-[0.3em] text-[#e67e56] font-semibold mb-6 block">
               Support Us
             </span>
-            <h2 className="font-serif italic text-[50px] md:text-[70px] leading-tight text-[#1a2b56] mb-8">
+            <h2 className="font-slackey italic text-[50px] md:text-[70px] leading-tight text-[#1a2b56] mb-8">
               Making hard choices <br /> a little easier.
             </h2>
             <p className="text-gray-600 text-lg max-w-2xl mx-auto leading-relaxed">
@@ -29,30 +61,30 @@ export default function AboutUsPage() {
             </p>
           </motion.div>
 
-          {/* Section 2: The Team (Co-founder & Developer) */}
+          {/* Section 2: The Team */}
           <div className="grid md:grid-cols-2 gap-12 mb-32">
             <TeamMember
               name="Van Davis"
               role="Vision & Strategy"
-              img="/founder.jpg"
+              img="https://i.pinimg.com/736x/cf/2d/d0/cf2dd093f4ef9cb78a80f37590b9dbad.jpg"
               delay={0.2}
             />
             <TeamMember
               name="Moni Rothana"
               role="Lead Web Developer"
-              img="/developer.jpg"
+              img="https://i.pinimg.com/736x/40/58/49/405849ee0cfa7a64fe2215b6f233ae27.jpg"
               delay={0.4}
             />
           </div>
 
-          {/* Section 3: The YouTube Call to Action */}
+          {/* Section 3: Call to Action */}
           <motion.div
             className="bg-white border border-gray-100 p-12 rounded-[40px] shadow-sm text-center"
             initial={{ scale: 0.95, opacity: 0 }}
             whileInView={{ scale: 1, opacity: 1 }}
             viewport={{ once: true }}
           >
-            <h3 className="text-2xl font-serif italic text-[#1a2b56] mb-4">
+            <h3 className="text-2xl font-slackey italic text-[#1a2b56] mb-4">
               Every view counts.
             </h3>
             <p className="text-gray-500 mb-8 max-w-md mx-auto">
@@ -62,21 +94,28 @@ export default function AboutUsPage() {
             <div className="flex flex-wrap justify-center gap-4">
               <a
                 href="https://www.youtube.com/@LyVisss"
+                target="_blank"
+                rel="noopener noreferrer"
                 className="bg-[#ff0000] text-white px-8 py-3 rounded-full font-medium flex items-center gap-2 hover:opacity-90 transition-all"
               >
                 Watch on YouTube
               </a>
-              <a
-                href="#"
+              <button
+                onClick={scrollToRoadmap}
                 className="border border-gray-200 px-8 py-3 rounded-full font-medium hover:bg-gray-50 transition-all"
               >
                 Check our Roadmap
-              </a>
+              </button>
             </div>
           </motion.div>
         </div>
-        <Roadmap />
+
+        {/* Anchor for the Roadmap section */}
+        <div ref={roadmapRef} className="mt-32">
+          <Roadmap />
+        </div>
       </main>
+      <Footer />
     </div>
   );
 }
@@ -100,8 +139,10 @@ function TeamMember({
       viewport={{ once: true }}
       className="group"
     >
-      <div className="aspect-[4/5] bg-gray-200 rounded-[30px] overflow-hidden mb-6 relative shadow-2xl">
+      <div className="aspect-4/5 bg-gray-200 rounded-[30px] overflow-hidden mb-6 relative shadow-2xl">
         <div className="absolute inset-0 bg-[#e67e56]/10 group-hover:bg-transparent transition-colors duration-500" />
+
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={img}
           alt={name}

@@ -2,6 +2,15 @@
 import { motion } from "framer-motion";
 
 export default function Hero() {
+  const scrollToSpinner = () => {
+    const element = document.getElementById("spinner");
+    if (element) {
+      element.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }
+  };
   return (
     <section className="relative min-h-screen w-full bg-[#fcf9f3] flex flex-col items-center justify-center overflow-hidden">
       {/* Background Floating Cards */}
@@ -12,7 +21,7 @@ export default function Hero() {
       />
       <FloatingCard
         img="https://i.pinimg.com/control1/736x/c3/78/9d/c3789ded9eaecc079e00a61967980021.jpg"
-        className="top-32 right-[12%] rotate-[12deg]"
+        className="top-32 right-[12%] rotate-12"
         delay={0.4}
       />
       <FloatingCard
@@ -28,14 +37,6 @@ export default function Hero() {
 
       {/* Main Text Content */}
       <div className="text-center z-10 max-w-4xl px-4">
-        <motion.span
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          className="text-sm uppercase tracking-[0.3em] text-gray-400 mb-6 block"
-        >
-          This is Artemis
-        </motion.span>
-
         <motion.h1
           className="font-slackey italic text-[90px] md:text-[120px] leading-[0.85] text-[#1a2b56] mb-8"
           initial={{ y: 30, opacity: 0 }}
@@ -50,14 +51,36 @@ export default function Hero() {
           choices.
         </motion.p>
 
+        {/* 2. UPDATE THE BUTTON HERE */}
         <motion.button
+          onClick={scrollToSpinner} // Changed from <a> tag to onClick
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.98 }}
-          className="bg-[#091f5b] text-white px-10 py-4 rounded-full font-medium text-lg flex items-center gap-3 mx-auto shadow-xl shadow-orange-900/10"
+          className="bg-[#091f5b] text-white px-10 py-4 rounded-full font-medium text-lg flex items-center gap-3 mx-auto shadow-xl cursor-pointer"
         >
           Let&apos;s play!
         </motion.button>
       </div>
+
+      {/* 3. ADD THE BOUNCING ARROW HERE */}
+      <motion.div
+        initial={{ opacity: 0 }}
+        animate={{
+          opacity: 1,
+          y: [0, 12, 0],
+        }}
+        transition={{
+          opacity: { delay: 1.5 },
+          y: { repeat: Infinity, duration: 2, ease: "easeInOut" },
+        }}
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer"
+        onClick={scrollToSpinner} // Make the arrow clickable too!
+      >
+        <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400">
+          Scroll
+        </span>
+        <div className="w-px h-12 bg-linear-to-b from-gray-400 to-transparent" />
+      </motion.div>
     </section>
   );
 }
@@ -82,10 +105,10 @@ function FloatingCard({
         opacity: { delay, duration: 1 },
         y: { repeat: Infinity, duration: 6, ease: "easeInOut", delay: delay },
       }}
-      className={`absolute w-48 md:w-64 aspect-[3/4] bg-white p-3 shadow-2xl rounded-sm border-[10px] border-white ${className}`}
+      className={`absolute w-48 md:w-64 aspect-3/4 bg-white p-3 shadow-2xl rounded-sm border-10 border-white ${className}`}
     >
       <div className="w-full h-full bg-gray-100 overflow-hidden">
-        {/* Replace with <Image /> from next/image for better performance */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={img}
           className="w-full h-full object-cover grayscale-[0.2] hover:grayscale-0 transition-all duration-700"

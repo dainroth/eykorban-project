@@ -1,0 +1,85 @@
+"use client";
+import { motion } from "framer-motion";
+import Link from "next/link";
+
+export default function Footer() {
+  const currentYear = new Date().getFullYear();
+
+  return (
+    <footer className="w-full bg-[#fcf9f3] border-t-4 border-[#2D2D2D] pt-20 pb-10 px-6">
+      <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
+        {/* 1. Brand Section */}
+        <div className="flex flex-col items-center md:items-start">
+          <Link
+            href="/"
+            className="font-slackey text-4xl text-[#091f5b] mb-4 hover:scale-105 transition-transform"
+          >
+            Ey kor ban
+          </Link>
+          <p className="font-medium text-[#2D2D2D]/60 text-center md:text-left max-w-62.5">
+            The most fun way to make everyday life decisions. Spin it, win it!
+          </p>
+        </div>
+
+        {/* 2. Navigation "Stickers" */}
+        <div className="flex flex-wrap justify-center gap-4">
+          <FooterLink href="#" label="Works" color="#FF6B6B" />
+          <FooterLink href="/about_us" label="About Us" color="#4ECDC4" />
+          <FooterLink href="#" label="Roadmap" color="#FFE66D" />
+          <FooterLink href="#" label="YouTube" color="#FF0000" />
+        </div>
+
+        {/* 3. Support/CTA Section */}
+        <div className="flex flex-col items-center md:items-end">
+          <p className="font-slackey text-sm text-[#2D2D2D] mb-4">
+            Support the build!
+          </p>
+          <motion.button
+            whileHover={{ scale: 1.1, rotate: 2 }}
+            whileTap={{ scale: 0.9 }}
+            className="bg-white border-4 text-black border-[#2D2D2D] px-6 py-2 rounded-xl font-black shadow-[4px_4px_0px_0px_rgba(45,45,45,1)]"
+          >
+            Buy us a Coffee ☕
+          </motion.button>
+        </div>
+      </div>
+
+      {/* Bottom Copyright */}
+      <div className="max-w-7xl mx-auto mt-20 pt-8 border-t-2 border-[#2D2D2D]/5 flex flex-col md:row justify-between items-center gap-4">
+        <p className="text-xs font-bold text-[#2D2D2D]/40 uppercase tracking-widest">
+          © {currentYear} Sakhan Monirothana. Built with love in Cambodia.
+        </p>
+        <div className="flex gap-6 text-xs font-black text-[#2D2D2D]/60 uppercase tracking-tighter">
+          <a href="#" className="hover:text-black">
+            Privacy
+          </a>
+          <a href="#" className="hover:text-black">
+            Terms
+          </a>
+        </div>
+      </div>
+    </footer>
+  );
+}
+
+function FooterLink({
+  href,
+  label,
+  color,
+}: {
+  href: string;
+  label: string;
+  color: string;
+}) {
+  return (
+    <Link href={href}>
+      <motion.div
+        whileHover={{ y: -5, rotate: -2 }}
+        className="px-6 py-3 border-4 border-[#2D2D2D] rounded-2xl font-slackey text-sm shadow-[4px_4px_0px_0px_rgba(45,45,45,1)] transition-colors"
+        style={{ backgroundColor: color }}
+      >
+        {label}
+      </motion.div>
+    </Link>
+  );
+}

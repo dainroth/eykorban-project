@@ -72,7 +72,7 @@ export default function Header() {
           opacity: showBackToTop ? 1 : 0,
         }}
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-        className="fixed bottom-10 right-10 z-[60] w-14 h-14 bg-[#FF6B6B] border-4 border-[#2D2D2D] rounded-full shadow-[4px_4px_0px_0px_rgba(45,45,45,1)] flex items-center justify-center text-white text-2xl hover:translate-y-[-4px] active:translate-y-[0px] transition-transform"
+        className="fixed bottom-10 right-10 z-60 w-14 h-14 bg-[#FF6B6B] border-4 border-[#2D2D2D] rounded-full shadow-[4px_4px_0px_0px_rgba(45,45,45,1)] flex items-center justify-center text-white text-2xl hover:translate-y-1 active:translate-y-0 transition-transform"
       >
         ↑
       </motion.button>
