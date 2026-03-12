@@ -13,32 +13,35 @@ export default function Hero() {
   };
   return (
     <section className="relative min-h-screen w-full bg-[#fcf9f3] flex flex-col items-center justify-center overflow-hidden">
-      {/* Background Floating Cards */}
+      {/* Top left card - visible on all screens */}
       <FloatingCard
         img="https://i.pinimg.com/originals/46/06/25/460625e5ac09c459b1d6a8469728e58e.gif"
-        className="top-20 left-[15%] rotate-[-10deg]"
+        className="top-8 left-2 md:top-20 md:left-[15%] rotate-[-10deg]"
         delay={0.2}
       />
+      {/* Top right card - visible on all screens */}
       <FloatingCard
         img="https://i.pinimg.com/control1/736x/c3/78/9d/c3789ded9eaecc079e00a61967980021.jpg"
-        className="top-32 right-[12%] rotate-12"
+        className="top-4 right-2 md:top-32 md:right-[12%] rotate-12"
         delay={0.4}
       />
+      {/* Bottom left card - hidden on mobile */}
       <FloatingCard
         img="https://i.pinimg.com/736x/cc/ee/96/ccee969f87fa8e506fd5a03d0a9c2c26.jpg"
-        className="bottom-24 left-[20%] rotate-[5deg]"
+        className=" left-2 md:block bottom-20 md:left-[25%] rotate-[5deg]"
         delay={0.6}
       />
+      {/* Bottom right card - repositioned on mobile */}
       <FloatingCard
         img="https://i.pinimg.com/736x/8a/76/1a/8a761ad7c102afb6e312208eb1232872.jpg"
-        className="bottom-32 right-[18%] rotate-[-8deg]"
+        className="bottom-28 right-2 md:bottom-32 md:right-[18%] rotate-[-8deg]"
         delay={0.8}
       />
 
       {/* Main Text Content */}
       <div className="text-center z-10 max-w-4xl px-4">
         <motion.h1
-          className="font-slackey italic text-[90px] md:text-[120px] leading-[0.85] text-[#1a2b56] mb-8"
+          className="font-slackey italic text-[50px] sm:text-[70px] md:text-[90px] lg:text-[120px] leading-[0.85] text-[#1a2b56] mb-4 md:mb-8"
           initial={{ y: 30, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
@@ -74,7 +77,7 @@ export default function Hero() {
           y: { repeat: Infinity, duration: 2, ease: "easeInOut" },
         }}
         className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer"
-        onClick={scrollToSpinner} // Make the arrow clickable too!
+        onClick={scrollToSpinner} // making the arrow clickable too
       >
         <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400">
           Scroll
@@ -105,7 +108,7 @@ function FloatingCard({
         opacity: { delay, duration: 1 },
         y: { repeat: Infinity, duration: 6, ease: "easeInOut", delay: delay },
       }}
-      className={`absolute w-48 md:w-64 aspect-3/4 bg-white p-3 shadow-2xl rounded-sm border-10 border-white ${className}`}
+      className={`absolute w-24 sm:w-36 md:w-48 lg:w-64 aspect-3/4 bg-white p-1.5 sm:p-2 md:p-3 shadow-xl md:shadow-2xl rounded-sm border-4 sm:border-6 md:border-10 border-white ${className}`}
     >
       <div className="w-full h-full bg-gray-100 overflow-hidden">
         {/* eslint-disable-next-line @next/next/no-img-element */}

@@ -66,7 +66,7 @@ export default function AboutUsPage() {
             <TeamMember
               name="Van Davis"
               role="Vision & Strategy"
-              img="https://i.pinimg.com/736x/cf/2d/d0/cf2dd093f4ef9cb78a80f37590b9dbad.jpg"
+              img="https://scontent.fpnh20-1.fna.fbcdn.net/v/t39.30808-6/615340300_1423738906092515_8367983611118620154_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=1d70fc&_nc_eui2=AeH6yENMWFCGbR6gB16LhtwMnLIydDVn17icsjJ0NWfXuKTzay_x3F1lUxTHqRnN7zTio0wPJSTPpi_Bda0FwZ3c&_nc_ohc=qwA3W-2I_YEQ7kNvwGNCOoZ&_nc_oc=AdmgnDVQMDT00RNzBpJBHWN5yXDjbAUIJO-8pbVEPVZb4DLfGZLAQ_qtqU_GsJK2EUo&_nc_zt=23&_nc_ht=scontent.fpnh20-1.fna&_nc_gid=oLqfSXqpHgBqdkwN9l1Veg&_nc_ss=8&oh=00_Afwtgf5WGIkS_JYNNpKZu5MBi8JYH0V0UzgmUAuvR8AM2A&oe=69B712C3"
               delay={0.2}
             />
             <TeamMember

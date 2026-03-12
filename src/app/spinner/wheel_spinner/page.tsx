@@ -1,9 +1,9 @@
+/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import Header from "../../content/Header";
 import Footer from "../../footer/page";
-// Make sure to install: npm install canvas-confetti
 // import confetti from "canvas-confetti";
 
 export default function WheelSpinner() {
@@ -14,6 +14,7 @@ export default function WheelSpinner() {
   const [winner, setWinner] = useState<{ name: string; index: number } | null>(
     null,
   );
+  const [isLoad, setIsLoad] = useState(false);
 
   const colors = [
     "#3369E8",
@@ -26,13 +27,22 @@ export default function WheelSpinner() {
 
   useEffect(() => {
     const saved = localStorage.getItem("wheel-options");
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    if (saved) setOptions(JSON.parse(saved));
+    if (saved) {
+      try {
+        const parsed = JSON.parse(saved);
+        setOptions(parsed);
+      } catch (e) {
+        console.error("Failed to parse local storage", e);
+      }
+    }
+    setIsLoad(true);
   }, []);
 
   useEffect(() => {
-    localStorage.setItem("wheel-options", JSON.stringify(options));
-  }, [options]);
+    if (isLoad) {
+      localStorage.setItem("wheel-options", JSON.stringify(options));
+    }
+  }, [options, isLoad]);
 
   const addOption = (e: React.FormEvent) => {
     e.preventDefault();
