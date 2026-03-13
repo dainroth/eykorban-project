@@ -1,5 +1,7 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 import { motion, AnimatePresence } from "framer-motion";
+import { Coffee } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
 
@@ -10,7 +12,7 @@ export default function Footer() {
   return (
     <footer className="w-full bg-[#fcf9f3] border-t-4 border-[#2D2D2D] pt-20 pb-10 px-6">
       <div className="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-12">
-        {/* 1. Brand Section */}
+        {/*  Brand Section */}
         <div className="flex flex-col items-center md:items-start">
           <Link
             href="/"
@@ -23,15 +25,19 @@ export default function Footer() {
           </p>
         </div>
 
-        {/* 2. Navigation "Stickers" */}
+        {/*  Navigation "Stickers" */}
         <div className="flex flex-wrap justify-center gap-4">
-          <FooterLink href="#" label="Works" color="#FF6B6B" />
+          <FooterLink href="/work" label="Works" color="#FF6B6B" />
           <FooterLink href="/about_us" label="About Us" color="#4ECDC4" />
-          <FooterLink href="#" label="Roadmap" color="#FFE66D" />
-          <FooterLink href="#" label="YouTube" color="#FF0000" />
+          <FooterLink href="/roadmap" label="Roadmap" color="#FFE66D" />
+          <FooterLink
+            href="https://www.youtube.com/lyvisss"
+            label="YouTube"
+            color="#FF0000"
+          />
         </div>
 
-        {/* 3. Support/CTA Section */}
+        {/*  Support/CTA Section */}
         <div className="flex flex-col items-center md:items-end">
           <p className="font-slackey text-sm text-[#2D2D2D] mb-4">
             Support the build!
@@ -40,9 +46,10 @@ export default function Footer() {
             onClick={() => setShowQR(true)}
             whileHover={{ scale: 1.1, rotate: 2 }}
             whileTap={{ scale: 0.9 }}
-            className="bg-white border-4 text-black border-[#2D2D2D] px-6 py-2 rounded-xl font-black shadow-[4px_4px_0px_0px_rgba(45,45,45,1)] cursor-pointer"
+            className="bg-white border-4 flex gap-2 text-black border-[#2D2D2D] px-6 py-2 rounded-xl font-black shadow-[4px_4px_0px_0px_rgba(45,45,45,1)] cursor-pointer"
           >
-            Buy us a Coffee ☕
+            Buy us a Coffee
+            <Coffee />
           </motion.button>
         </div>
       </div>
@@ -66,7 +73,7 @@ export default function Footer() {
             >
               <div className="text-center">
                 <h3 className="font-slackey text-2xl text-[#091f5b] mb-2">
-                  Thanks for the support! 💖
+                  Thanks for the support!!
                 </h3>
                 <p className="text-sm text-gray-600 mb-4">
                   Scan to buy us a coffee
@@ -75,9 +82,8 @@ export default function Footer() {
                 {/* QR Code placeholder - replace with your actual QR */}
                 <div className="bg-white border-4 border-[#2D2D2D] rounded-xl p-4 mx-auto w-fit">
                   <div className="w-48 h-48 bg-gray-100 flex items-center justify-center">
-                    {/* Replace this with your actual QR code image */}
                     <img
-                      src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://buymeacoffee.com/yourname"
+                      src="/assets/my-aba.jpg"
                       alt="QR Code"
                       className="w-full h-full"
                     />

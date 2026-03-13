@@ -2,6 +2,7 @@
 import { motion, useScroll, useMotionValueEvent } from "framer-motion";
 import { useState } from "react";
 import Link from "next/link";
+import { ArrowBigUpDash } from "lucide-react";
 
 export default function Header() {
   const { scrollY } = useScroll();
@@ -61,7 +62,7 @@ export default function Header() {
         onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
         className="fixed bottom-6 right-6 md:bottom-10 md:right-10 z-50 w-12 h-12 md:w-14 md:h-14 bg-[#FF6B6B] border-4 border-[#2D2D2D] rounded-full shadow-[4px_4px_0px_0px_rgba(45,45,45,1)] flex items-center justify-center text-white text-xl md:text-2xl hover:translate-y-1 active:translate-y-0 transition-transform"
       >
-        ↑
+        <ArrowBigUpDash />
       </motion.button>
     </>
   );

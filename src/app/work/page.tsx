@@ -14,7 +14,7 @@ const PROJECTS = [
     tags: ["Top-Up", "Partner"],
     color: "#4ECDC4",
     link: "https://loffystore.com/",
-    image: "https://r2.bongit.net/1752858614236-Artboard%203%20copy.png",
+    image: "/assets/loffy.png",
   },
 ];
 
@@ -55,7 +55,7 @@ export default function Works() {
               initial={{ scale: 0 }}
               whileInView={{ scale: 1, rotate: -3 }}
               viewport={{ once: true }}
-              className="bg-[#FF6B6B] border-4 border-[#2D2D2D] px-6 py-2 rounded-full font-slackey text-white hidden md:block"
+              className="bg-[#FF6B6B] border-4 border-[#2D2D2D] px-4 py-1 md:px-6 md:py-2 rounded-full font-slackey text-white text-sm md:text-base w-fit"
             >
               CHECK THEM OUT!
             </motion.div>
