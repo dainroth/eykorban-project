@@ -137,7 +137,7 @@ export default function VerticalWheel() {
               className="w-96 overflow-hidden bg-[#1a1a2e] border-8 border-[#2D2D2D] rounded-[40px] shadow-[15px_15px_0px_0px_rgba(45,45,45,1)] relative transition-all"
             >
               {/* Glossy Overlay */}
-              <div className="absolute inset-0 bg-gradient-to-b from-black/50 via-transparent to-black/50 z-10 pointer-events-none" />
+              <div className="absolute inset-0 bg-linear-to-b from-black/50 via-transparent to-black/50 z-10 pointer-events-none" />
 
               <motion.div
                 style={{ y: springY }}

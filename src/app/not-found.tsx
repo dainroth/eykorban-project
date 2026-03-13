@@ -2,6 +2,7 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import Header from "./content/Header";
+import Footer from "./footer/page";
 
 export default function NotFound() {
   return (
@@ -40,7 +41,7 @@ export default function NotFound() {
           <h1 className="font-slackey text-4xl md:text-6xl text-[#091f5b] mb-4">
             Lost in the spin?
           </h1>
-          <p className="text-gray-600 font-bold mb-10 max-w-md mx-auto">
+          <p className="text-gray-600 font-bold mb-10 max-w-xs sm:max-w-md mx-auto">
             It looks like this page took a wrong turn. Even the wheel
             couldn&apos;t decide where to put you (ㆆ_ㆆ)
           </p>
@@ -64,6 +65,7 @@ export default function NotFound() {
           ?
         </div>
       </main>
+      <Footer />
     </>
   );
 }
