@@ -71,7 +71,7 @@ export default function AboutUsPage() {
             />
             <TeamMember
               name="Moni Rothana"
-              role="Lead Web Developer"
+              role="Lead Developer"
               img="https://i.pinimg.com/736x/40/58/49/405849ee0cfa7a64fe2215b6f233ae27.jpg"
               delay={0.4}
             />
