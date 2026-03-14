@@ -29,7 +29,11 @@ export default function Footer() {
         <div className="flex flex-wrap justify-center gap-4">
           <FooterLink href="/work" label="Works" color="#FF6B6B" />
           <FooterLink href="/about_us" label="About Us" color="#4ECDC4" />
-          <FooterLink href="/roadmap" label="Roadmap" color="#FFE66D" />
+          <FooterLink
+            href="https://docs.google.com/forms/d/e/1FAIpQLSfzFPMrzV9VuiZeo82L8Dae0u07fS30eNJ7oiPX_DIHTR0DhQ/viewform?usp=publish-editor"
+            label="Feedback"
+            color="#FFE66D"
+          />
           <FooterLink
             href="https://www.youtube.com/lyvisss"
             label="YouTube"

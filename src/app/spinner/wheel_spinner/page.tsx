@@ -3,6 +3,8 @@
 import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FolderEdit, X, XIcon, PlusIcon } from "lucide-react";
+import Link from "next/link";
+import confetti from "canvas-confetti";
 import Header from "../../content/Header";
 import Footer from "../../footer/page";
 
@@ -108,14 +110,71 @@ export default function WheelSpinner() {
     }, 4000);
   };
 
+  // Confetti effect when winner is revealed
+  useEffect(() => {
+    if (winner) {
+      const duration = 3000;
+      const animationEnd = Date.now() + duration;
+      const defaults = {
+        startVelocity: 30,
+        spread: 360,
+        ticks: 60,
+        zIndex: 100,
+      };
+
+      const randomInRange = (min: number, max: number) =>
+        Math.random() * (max - min) + min;
+
+      const interval = setInterval(() => {
+        const timeLeft = animationEnd - Date.now();
+
+        if (timeLeft <= 0) {
+          clearInterval(interval);
+          return;
+        }
+
+        const particleCount = 50 * (timeLeft / duration);
+
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.1, 0.3), y: Math.random() - 0.2 },
+          colors: ["#3369E8", "#D50F25", "#EEB211", "#009925", "#8E44AD"],
+        });
+        confetti({
+          ...defaults,
+          particleCount,
+          origin: { x: randomInRange(0.7, 0.9), y: Math.random() - 0.2 },
+          colors: ["#3369E8", "#D50F25", "#EEB211", "#009925", "#8E44AD"],
+        });
+      }, 250);
+
+      return () => clearInterval(interval);
+    }
+  }, [winner]);
+
   return (
     <>
       <main className="pt-32 pb-20 px-6 flex flex-col items-center min-h-screen bg-[#fcf9f3]">
         <Header />
+
+        {/* Mode Toggle */}
+        <div className="flex gap-2 mb-8 bg-white border-4 border-[#2D2D2D] rounded-2xl p-2 shadow-[4px_4px_0px_0px_rgba(45,45,45,1)]">
+          <div className="bg-[#4ECDC4] text-[#2D2D2D] font-slackey px-6 py-2 rounded-xl">
+            Wheel
+          </div>
+          <Link
+            href="/spinner/VerticalWheel"
+            className="bg-white text-[#2D2D2D] font-slackey px-6 py-2 rounded-xl hover:bg-gray-100 transition-colors"
+          >
+            Slot
+          </Link>
+        </div>
+
         <motion.div
           initial={{ opacity: 0, y: 50 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col lg:flex-row gap-12 items-start justify-center w-full max-w-7xl"
+          className="flex flex-col lg:flex-row gap-12 items-center lg:items-start justify-center w-full max-w-7xl"
         >
           {/* LEFT: Entry List */}
           <div className="w-full max-w-sm order-2 lg:order-1">
