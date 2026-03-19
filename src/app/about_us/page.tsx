@@ -66,7 +66,7 @@ export default function AboutUsPage() {
             <TeamMember
               name="Van Davis"
               role="Vision & Strategy"
-              img="https://scontent.fpnh20-1.fna.fbcdn.net/v/t39.30808-6/615340300_1423738906092515_8367983611118620154_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=1d70fc&_nc_eui2=AeH6yENMWFCGbR6gB16LhtwMnLIydDVn17icsjJ0NWfXuKTzay_x3F1lUxTHqRnN7zTio0wPJSTPpi_Bda0FwZ3c&_nc_ohc=qwA3W-2I_YEQ7kNvwGNCOoZ&_nc_oc=AdmgnDVQMDT00RNzBpJBHWN5yXDjbAUIJO-8pbVEPVZb4DLfGZLAQ_qtqU_GsJK2EUo&_nc_zt=23&_nc_ht=scontent.fpnh20-1.fna&_nc_gid=oLqfSXqpHgBqdkwN9l1Veg&_nc_ss=8&oh=00_Afwtgf5WGIkS_JYNNpKZu5MBi8JYH0V0UzgmUAuvR8AM2A&oe=69B712C3"
+              img="https://scontent.fpnh20-1.fna.fbcdn.net/v/t39.30808-6/615340300_1423738906092515_8367983611118620154_n.jpg?_nc_cat=100&ccb=1-7&_nc_sid=1d70fc&_nc_ohc=BthglY8AMrMQ7kNvwFWZ4Zr&_nc_oc=AdrZQxYRhBZNSRGy9Y17UJkBjfqPA2dc6JDXDNMkJKrDF42nbgSJLEYqOGFP_tALGlE&_nc_zt=23&_nc_ht=scontent.fpnh20-1.fna&_nc_gid=k8ueoYcApGbWjWSW3jFH7w&_nc_ss=8&oh=00_AfzXKv0ut2-24sG1ERM82-8Hwv3NkeMC50NwaREyiCkb-w&oe=69C12E43"
               delay={0.2}
             />
             <TeamMember

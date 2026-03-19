@@ -1,4 +1,3 @@
-/* eslint-disable react-hooks/set-state-in-effect */
 "use client";
 import { useState, useEffect } from "react";
 import {
@@ -14,10 +13,13 @@ import confetti from "canvas-confetti";
 import Header from "../../content/Header";
 import Footer from "../../footer/page";
 
-// Structure to support sub-items
 interface Entry {
   name: string;
   subItems: string[];
+}
+
+interface DisplayItem extends Entry {
+  actualIndex: number;
 }
 
 export default function VerticalWheel() {
@@ -32,39 +34,113 @@ export default function VerticalWheel() {
     index: number;
   } | null>(null);
   const [isLoad, setIsLoad] = useState(false);
+  const [displayItems, setDisplayItems] = useState<DisplayItem[]>([]);
 
   const ITEM_HEIGHT = 60;
   const VISIBLE_HEIGHT = 250;
   const CENTER_OFFSET = (VISIBLE_HEIGHT - ITEM_HEIGHT) / 2;
+  const SPIN_ITEMS = 40;
+  const LANDING_BUFFER = 5;
 
   const y = useMotionValue(0);
-  const springY = useSpring(y, { stiffness: 50, damping: 20 });
+  const springY = useSpring(y, { stiffness: 30, damping: 18 });
 
-  // Flatten for the infinite scroll effect
-  const displayItems = Array(20).fill(items).flat();
+  // Inside your component, near other states
+  const [title, setTitle] = useState("What are we spinning for?");
+
+  // Update your loading useEffect
+  useEffect(() => {
+    const savedTitle = localStorage.getItem("vertical-title-v2");
+    if (savedTitle) setTitle(savedTitle);
+  }, []);
+
+  // Update your saving useEffect (add title to the dependency array)
+  useEffect(() => {
+    if (isLoad) {
+      localStorage.setItem("vertical-wheel-v2", JSON.stringify(items));
+      localStorage.setItem("vertical-title-v2", title); // Save title here
+    }
+  }, [items, title, isLoad]);
 
   useEffect(() => {
     const saved = localStorage.getItem("vertical-wheel-v2");
     if (saved) {
       try {
-        setItems(JSON.parse(saved));
+        const parsed: Entry[] = JSON.parse(saved);
+        setItems(parsed);
+        if (parsed.length > 0) {
+          const initial = buildOrderedItems(parsed, 12, 0);
+          setDisplayItems(initial);
+          const startY = -(5 * ITEM_HEIGHT) + CENTER_OFFSET;
+          y.set(startY);
+        }
       } catch (e) {
         console.error(e);
       }
     }
     setIsLoad(true);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
-    if (isLoad)
+    if (isLoad) {
       localStorage.setItem("vertical-wheel-v2", JSON.stringify(items));
+    }
   }, [items, isLoad]);
+
+  // Cycle through source items in order, wrapping around
+  const buildOrderedItems = (
+    source: Entry[],
+    count: number,
+    startIdx = 0,
+  ): DisplayItem[] => {
+    const pool: DisplayItem[] = [];
+    for (let i = 0; i < count; i++) {
+      const idx = (startIdx + i) % source.length;
+      pool.push({ ...source[idx], actualIndex: idx });
+    }
+    return pool;
+  };
+
+  // Appends ordered items ending exactly on the winner
+  const appendSpinItems = (
+    existing: DisplayItem[],
+    source: Entry[],
+    winnerIdx: number,
+  ): { newPool: DisplayItem[]; winnerAt: number } => {
+    // Continue sequentially from where the pool last stopped
+    const lastIdx =
+      existing.length > 0 ? existing[existing.length - 1].actualIndex : 0;
+
+    const filler = buildOrderedItems(source, SPIN_ITEMS, lastIdx + 1);
+
+    // Force the last filler slot to be the winner
+    filler[SPIN_ITEMS - 1] = { ...source[winnerIdx], actualIndex: winnerIdx };
+
+    // A few ordered items after the winner
+    const afterWinner = buildOrderedItems(
+      source,
+      LANDING_BUFFER,
+      winnerIdx + 1,
+    );
+
+    const newPool = [...existing, ...filler, ...afterWinner];
+    const winnerAt = existing.length + SPIN_ITEMS - 1;
+    return { newPool, winnerAt };
+  };
 
   const addItem = (e: React.FormEvent) => {
     e.preventDefault();
     if (input.trim() && !items.find((i) => i.name === input.trim())) {
-      setItems([...items, { name: input.trim(), subItems: [] }]);
+      const newItems = [...items, { name: input.trim(), subItems: [] }];
+      setItems(newItems);
       setInput("");
+      if (displayItems.length === 0) {
+        const initial = buildOrderedItems(newItems, 12, 0);
+        setDisplayItems(initial);
+        const startY = -(5 * ITEM_HEIGHT) + CENTER_OFFSET;
+        y.set(startY);
+      }
     }
   };
 
@@ -74,36 +150,50 @@ export default function VerticalWheel() {
     setWinner(null);
 
     const winnerIndex = Math.floor(Math.random() * items.length);
-    const rounds = 10;
-    const targetY =
-      -((rounds * items.length + winnerIndex) * ITEM_HEIGHT) + CENTER_OFFSET;
+    const selected = items[winnerIndex];
+
+    const { newPool, winnerAt } = appendSpinItems(
+      displayItems,
+      items,
+      winnerIndex,
+    );
+    setDisplayItems(newPool);
+
+    const targetY = -(winnerAt * ITEM_HEIGHT) + CENTER_OFFSET;
+
+    await new Promise((r) => setTimeout(r, 16));
 
     const controls = animate(y, targetY, {
       type: "spring",
-      stiffness: 35,
-      damping: 15,
+      stiffness: 25,
+      damping: 22,
       restDelta: 0.01,
     });
 
     await controls;
 
     setIsSpinning(false);
-    const selected = items[winnerIndex];
-
     setWinner({
       name: selected.name,
       subItems: selected.subItems.length > 0 ? selected.subItems : undefined,
       index: winnerIndex,
     });
-    y.set(-(winnerIndex * ITEM_HEIGHT) + CENTER_OFFSET);
   };
 
   const removeOption = (index: number) => {
-    setItems(items.filter((_, i) => i !== index));
+    const newItems = items.filter((_, i) => i !== index);
+    setItems(newItems);
+    if (newItems.length > 0) {
+      const initial = buildOrderedItems(newItems, 12, 0);
+      setDisplayItems(initial);
+      const startY = -(5 * ITEM_HEIGHT) + CENTER_OFFSET;
+      y.set(startY);
+    } else {
+      setDisplayItems([]);
+    }
     if (editingIndex === index) setEditingIndex(null);
   };
 
-  // Confetti effect when winner is revealed
   useEffect(() => {
     if (winner) {
       const duration = 3000;
@@ -120,14 +210,11 @@ export default function VerticalWheel() {
 
       const interval = setInterval(() => {
         const timeLeft = animationEnd - Date.now();
-
         if (timeLeft <= 0) {
           clearInterval(interval);
           return;
         }
-
         const particleCount = 50 * (timeLeft / duration);
-
         confetti({
           ...defaults,
           particleCount,
@@ -151,15 +238,43 @@ export default function VerticalWheel() {
       <Header />
       <main className="pt-32 pb-20 px-6 flex flex-col items-center w-full min-h-screen bg-[#fcf9f3]">
         {/* Mode Toggle */}
-        <div className="flex gap-2 mb-8 bg-white border-4 border-[#2D2D2D] rounded-2xl p-2 shadow-[4px_4px_0px_0px_rgba(45,45,45,1)]">
-          <Link
-            href="/spinner/wheel_spinner"
-            className="bg-white text-[#2D2D2D] font-slackey px-6 py-2 rounded-xl hover:bg-gray-100 transition-colors"
-          >
-            Wheel
-          </Link>
-          <div className="bg-[#4ECDC4] text-[#2D2D2D] font-slackey px-6 py-2 rounded-xl">
-            Slot
+        <div className="flex flex-col items-center gap-6 mb-12 w-full">
+          <div className="flex gap-2 bg-white border-4 border-[#2D2D2D] rounded-2xl p-1.5 shadow-[4px_4px_0px_0px_rgba(45,45,45,1)]">
+            <Link
+              href="/spinner/wheel_spinner"
+              className="bg-white text-[#2D2D2D] font-slackey px-6 py-2 rounded-xl hover:bg-gray-100 transition-colors"
+            >
+              Wheel
+            </Link>
+            <div className="bg-[#4ECDC4] text-[#2D2D2D] font-slackey px-6 py-2 rounded-xl">
+              Slot
+            </div>
+          </div>
+
+          {/* Auto-stretching Title */}
+          <div className="relative group flex justify-center w-full px-4">
+            {/* The Container that naturally grows with the text */}
+            <div className="relative inline-flex flex-col items-center max-w-full">
+              {/* GHOST ELEMENT: This creates the actual shape/width */}
+              <span
+                className="invisible font-slackey text-xl md:text-3xl px-8 md:px-10 py-3 whitespace-pre border-4 border-transparent"
+                aria-hidden="true"
+              >
+                {title || "Enter your spin..."}
+              </span>
+
+              {/* ACTUAL INPUT: Sits exactly on top of the ghost */}
+              <input
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="Enter your spin..."
+                className="absolute inset-0 w-full h-full bg-[#EEB211] text-[#2D2D2D] font-slackey 
+                 text-xl md:text-3xl px-8 md:px-10 py-3 
+                 border-4 border-[#2D2D2D] rounded-2xl 
+                 shadow-[4px_4px_0px_0px_rgba(45,45,45,1)] md:shadow-[6px_6px_0px_0px_rgba(45,45,45,1)]
+                 text-center outline-none"
+              />
+            </div>
           </div>
         </div>
 
@@ -188,7 +303,6 @@ export default function VerticalWheel() {
               </button>
             </form>
 
-            {/* List with Folder support */}
             <div className="bg-white border-4 border-[#2D2D2D] rounded-2xl p-2 max-h-96 overflow-y-auto shadow-[4px_4px_0px_0px_rgba(45,45,45,1)]">
               {items.length === 0 && (
                 <p className="text-gray-400 p-4 text-center font-bold">
@@ -214,9 +328,7 @@ export default function VerticalWheel() {
                         <FolderEdit size={18} />
                       </button>
                       <button
-                        onClick={() =>
-                          setItems(items.filter((_, i) => i !== idx))
-                        }
+                        onClick={() => removeOption(idx)}
                         className="text-red-500 cursor-pointer"
                       >
                         ✕
@@ -277,12 +389,10 @@ export default function VerticalWheel() {
           </div>
 
           {/* RIGHT: Slot Machine */}
-          <div className="order-1 lg:order-2 flex flex-col items-center">
+          <div className="order-1 lg:order-2 flex flex-col items-center mb-10">
             <div className="relative">
-              {/* Connecting Straight Line */}
-              <div className="absolute top-1/2 left-0 w-full h-1 bg-[#FF6B6B]/30 -translate-y-1/2 z-20 pointer-events-none" />
+              <div className="absolute top-1/2 left-0 w-full h-11 bg-[#FF6B6B]/30 -translate-y-1/2 z-20 pointer-events-none" />
 
-              {/* Pointers - Neo-brutalist style */}
               <motion.div
                 animate={{ x: isSpinning ? -8 : 4 }}
                 className="absolute top-1/2 -left-8 -translate-y-1/2 z-30"
@@ -296,29 +406,36 @@ export default function VerticalWheel() {
                 <div className="w-6 h-6 bg-[#FF6B6B] border-4 border-[#2D2D2D] rotate-45 rounded-sm shadow-[3px_3px_0px_0px_rgba(45,45,45,1)]" />
               </motion.div>
 
-              {/* Machine Body */}
               <div
                 style={{ height: VISIBLE_HEIGHT }}
-                className="w-72 md:w-96 overflow-hidden bg-[#1a1a2e] border-8 border-[#2D2D2D] rounded-[40px] shadow-[15px_15px_0px_0px_rgba(45,45,45,1)] relative"
+                className="w-72 md:w-100 overflow-hidden bg-[#1a1a2e] border-8 border-[#2D2D2D] rounded-[40px] shadow-[15px_15px_0px_0px_rgba(45,45,45,1)] relative"
               >
                 <div className="absolute inset-0 bg-linear-to-b from-black/60 via-transparent to-black/60 z-10 pointer-events-none" />
-
-                {/* Target Highlight Line (Inside) */}
                 <div className="absolute top-1/2 left-0 w-full h-16 -translate-y-1/2 border-y-2 border-white/10 bg-white/5 z-0" />
 
                 <motion.div
                   style={{ y: springY }}
                   className="flex flex-col items-center"
                 >
-                  {displayItems.map((item, i) => (
-                    <div
-                      key={i}
-                      style={{ height: ITEM_HEIGHT }}
-                      className={`flex items-center justify-center font-slackey text-3xl text-white w-full ${isSpinning ? "blur-[2px] opacity-50" : "opacity-100"} transition-all`}
-                    >
-                      {item.name}
-                    </div>
-                  ))}
+                  {displayItems.map((item, i) => {
+                    const getFontSize = (name: string) => {
+                      if (name.length > 15) return "text-lg";
+                      if (name.length > 10) return "text-xl";
+                      return "text-3xl";
+                    };
+
+                    return (
+                      <div
+                        key={i}
+                        style={{ height: ITEM_HEIGHT }}
+                        className={`flex items-center justify-center font-slackey ${getFontSize(item.name)} text-white w-full px-4 text-center leading-none ${
+                          isSpinning ? "blur-[2px] opacity-50" : "opacity-100"
+                        } transition-all`}
+                      >
+                        <span className="truncate">{item.name}</span>
+                      </div>
+                    );
+                  })}
                 </motion.div>
               </div>
             </div>
@@ -326,7 +443,7 @@ export default function VerticalWheel() {
             <button
               onClick={spin}
               disabled={isSpinning || items.length < 1}
-              className="mt-12 bg-[#FF6B6B] text-white font-slackey text-xl px-16 py-6 rounded-3xl border-4 cursor-pointer border-[#2D2D2D] shadow-[8px_8px_0px_0px_rgba(45,45,45,1)] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all disabled:grayscale"
+              className="mt-20 bg-[#FF6B6B] text-white font-slackey text-xl px-16 py-6 rounded-3xl border-4 cursor-pointer border-[#2D2D2D] shadow-[8px_8px_0px_0px_rgba(45,45,45,1)] hover:translate-x-1 hover:translate-y-1 hover:shadow-none transition-all disabled:grayscale"
             >
               {isSpinning ? "SPINNING..." : "PULL LEVER"}
             </button>
