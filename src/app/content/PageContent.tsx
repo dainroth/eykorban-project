@@ -1,9 +1,9 @@
 "use client";
 
 import SmoothScroll from "@/src/components/SmoothScroll";
-import Header from "./Header";
-import Hero from "./Hero";
-import Footer from "../footer/page";
+import Header from "../../components/layout/Header";
+import Hero from "../../components/shared/Hero";
+import Footer from "../../components/layout/Footer";
 import SpinnerPage from "../spinner/page";
 
 export default function PageContent() {
