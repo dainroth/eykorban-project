@@ -1,10 +1,10 @@
 "use client";
 import { motion } from "framer-motion";
-import Header from "../content/Header";
+import Header from "../../components/layout/Header";
 import Roadmap from "../road_map/page";
 import { useEffect, useRef } from "react";
 import Lenis from "lenis";
-import Footer from "../footer/page";
+import Footer from "../../components/layout/Footer";
 
 export default function AboutUsPage() {
   const roadmapRef = useRef<HTMLDivElement>(null);

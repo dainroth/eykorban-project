@@ -1,8 +1,8 @@
 "use client";
 import { motion } from "framer-motion";
 import Link from "next/link";
-import Header from "./content/Header";
-import Footer from "./footer/page";
+import Header from "../components/layout/Header";
+import Footer from "../components/layout/Footer";
 
 export default function NotFound() {
   return (

@@ -5,8 +5,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FolderEdit, X, XIcon, PlusIcon } from "lucide-react";
 import Link from "next/link";
 import confetti from "canvas-confetti";
-import Header from "../../content/Header";
-import Footer from "../../footer/page";
+import Header from "../../../components/layout/Header";
+import Footer from "../../../components/layout/Footer";
 
 interface Entry {
   name: string;
