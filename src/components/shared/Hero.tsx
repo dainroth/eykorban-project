@@ -1,123 +1,148 @@
 "use client";
-import { motion } from "framer-motion";
+import { motion, useScroll, useTransform } from "framer-motion";
+import { useRef } from "react";
 
 export default function Hero() {
+  const containerRef = useRef(null);
+  const { scrollYProgress } = useScroll({
+    target: containerRef,
+    offset: ["start start", "end start"],
+  });
+
+  // Parallax effect for decorative elements
+  const y1 = useTransform(scrollYProgress, [0, 1], [0, -100]);
+  const y2 = useTransform(scrollYProgress, [0, 1], [0, -200]);
+
   const scrollToSpinner = () => {
     const element = document.getElementById("spinner");
     if (element) {
-      element.scrollIntoView({
-        behavior: "smooth",
-        block: "start",
-      });
+      element.scrollIntoView({ behavior: "smooth", block: "start" });
     }
   };
+
   return (
-    <section className="relative min-h-screen w-full bg-[#fcf9f3] flex flex-col items-center justify-center overflow-hidden">
-      {/* Top left card - visible on all screens */}
-      <FloatingCard
-        img="https://i.pinimg.com/originals/46/06/25/460625e5ac09c459b1d6a8469728e58e.gif"
-        className="top-8 left-2 md:top-20 md:left-[15%] rotate-[-10deg]"
-        delay={0.2}
-      />
-      {/* Top right card - visible on all screens */}
-      <FloatingCard
-        img="https://i.pinimg.com/control1/736x/c3/78/9d/c3789ded9eaecc079e00a61967980021.jpg"
-        className="top-4 right-2 md:top-32 md:right-[12%] rotate-12"
-        delay={0.4}
-      />
-      {/* Bottom left card - hidden on mobile */}
-      <FloatingCard
-        img="https://i.pinimg.com/736x/cc/ee/96/ccee969f87fa8e506fd5a03d0a9c2c26.jpg"
-        className=" left-2 md:block bottom-20 md:left-[25%] rotate-[5deg]"
-        delay={0.6}
-      />
-      {/* Bottom right card - repositioned on mobile */}
-      <FloatingCard
-        img="https://i.pinimg.com/736x/8a/76/1a/8a761ad7c102afb6e312208eb1232872.jpg"
-        className="bottom-28 right-2 md:bottom-32 md:right-[18%] rotate-[-8deg]"
-        delay={0.8}
-      />
-
-      {/* Main Text Content */}
-      <div className="text-center z-10 max-w-4xl px-4">
-        <motion.h1
-          className="font-slackey italic text-[50px] sm:text-[70px] md:text-[90px] lg:text-[120px] leading-[0.85] text-[#1a2b56] mb-4 md:mb-8"
-          initial={{ y: 30, opacity: 0 }}
-          animate={{ y: 0, opacity: 1 }}
-          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        >
-          Tv na & <br /> yum ey kor ban
-        </motion.h1>
-
-        <motion.p className="text-gray-700 text-lg mb-10">
-          A fun and simple decision maker to playfully navigate life&apos;s
-          choices.
-        </motion.p>
-
-        {/* 2. UPDATE THE BUTTON HERE */}
-        <motion.button
-          onClick={scrollToSpinner} // Changed from <a> tag to onClick
-          whileHover={{ scale: 1.05 }}
-          whileTap={{ scale: 0.98 }}
-          className="bg-[#091f5b] text-white px-10 py-4 rounded-full font-medium text-lg flex items-center gap-3 mx-auto shadow-xl cursor-pointer"
-        >
-          Let&apos;s play!
-        </motion.button>
+    <section
+      ref={containerRef}
+      className="relative min-h-screen w-full bg-[#faf7f2] flex flex-col items-center justify-center overflow-hidden px-6"
+    >
+      {/* 1. Subtle Animated Mesh/Gradient Background */}
+      <div className="absolute inset-0 z-0 opacity-40">
+        <div className="absolute top-[-10%] left-[-10%] w-[40%] h-[40%] rounded-full bg-[#FF6B6B]/10 blur-[120px] animate-pulse" />
+        <div className="absolute bottom-[-10%] right-[-10%] w-[40%] h-[40%] rounded-full bg-[#1a2b56]/5 blur-[120px]" />
       </div>
 
-      {/* 3. ADD THE BOUNCING ARROW HERE */}
+      {/* 2. Top border accent */}
+      <div className="absolute top-0 left-0 right-0 h-1.5 bg-[#1a2b56] z-10" />
+
+      {/* 3. Floating Decorative Elements (Parallax) */}
+      <motion.div
+        style={{ y: y1 }}
+        className="absolute top-20 right-[15%] hidden md:block pointer-events-none"
+      >
+        <div className="w-12 h-12 border-4 border-[#FF6B6B] rounded-lg rotate-12 opacity-20" />
+      </motion.div>
+      <motion.div
+        style={{ y: y2 }}
+        className="absolute bottom-40 left-[10%] hidden md:block pointer-events-none"
+      >
+        <div className="text-6xl opacity-10 filter grayscale">🍜</div>
+      </motion.div>
+
+      {/* Decorative circles bottom right */}
+      <motion.div
+        animate={{ scale: [1, 1.1, 1] }}
+        transition={{ duration: 8, repeat: Infinity }}
+        className="absolute bottom-[-40px] right-[-40px] w-64 h-64 rounded-full border-2 border-[#1a2b56]/5 pointer-events-none"
+      />
+      <div className="absolute bottom-[-20px] right-[-20px] w-32 h-32 rounded-full border-2 border-[#1a2b56]/10 pointer-events-none" />
+
+      {/* Main content */}
+      <div className="w-full max-w-4xl text-left z-10">
+        <motion.p
+          initial={{ opacity: 0, x: -20 }}
+          animate={{ opacity: 1, x: 0 }}
+          transition={{ duration: 0.6 }}
+          className="text-xs font-black tracking-[0.3em] uppercase text-[#1a2b56]/40 mb-7 flex items-center gap-3"
+        >
+          <span className="w-8 h-[1px] bg-[#1a2b56]/40" />A decision maker
+        </motion.p>
+
+        <div className="space-y-0">
+          <motion.h1
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+            className="font-slackey text-[clamp(52px,12vw,110px)] leading-[0.85] text-[#1a2b56]"
+          >
+            Tv na &
+          </motion.h1>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+            className="font-slackey text-[clamp(52px,12vw,110px)] leading-[0.85] text-[#1a2b56] flex items-center gap-4 flex-wrap"
+          >
+            yum ey
+            <motion.span
+              initial={{ scale: 0, rotate: -10 }}
+              animate={{ scale: 1, rotate: -2 }}
+              transition={{ type: "spring", delay: 0.5 }}
+              className="inline-block bg-[#FF6B6B] text-white px-6 py-2 rounded-2xl text-[clamp(18px,3vw,32px)] shadow-lg shadow-[#FF6B6B]/20"
+            >
+              for you
+            </motion.span>
+          </motion.h1>
+
+          <motion.h1
+            initial={{ opacity: 0, y: 40 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            className="font-slackey text-[clamp(52px,12vw,110px)] leading-[0.85] text-[#1a2b56] mb-12"
+          >
+            kor ban
+          </motion.h1>
+        </div>
+
+        <motion.div
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.7, delay: 0.45 }}
+          className="flex items-center gap-10 flex-wrap"
+        >
+          <p className="text-lg text-gray-500/80 leading-tight max-w-[240px] font-medium">
+            Spin the wheel. <br />
+            Pull the lever. <br />
+            <span className="text-[#1a2b56]">Let fate decide.</span>
+          </p>
+
+          <motion.button
+            onClick={scrollToSpinner}
+            whileHover={{ scale: 1.05, backgroundColor: "#FF6B6B" }}
+            whileTap={{ scale: 0.95 }}
+            className="font-slackey bg-[#1a2b56] text-white text-xl px-10 py-5 rounded-2xl cursor-pointer shadow-xl shadow-[#1a2b56]/10 transition-colors"
+          >
+            Let&apos;s play →
+          </motion.button>
+        </motion.div>
+      </div>
+
+      {/* Scroll indicator with better styling */}
       <motion.div
         initial={{ opacity: 0 }}
-        animate={{
-          opacity: 1,
-          y: [0, 12, 0],
-        }}
+        animate={{ opacity: 1, y: [0, 10, 0] }}
         transition={{
           opacity: { delay: 1.5 },
           y: { repeat: Infinity, duration: 2, ease: "easeInOut" },
         }}
-        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 cursor-pointer"
-        onClick={scrollToSpinner} // making the arrow clickable too
+        className="absolute bottom-10 left-1/2 -translate-x-1/2 flex flex-col items-center gap-3 cursor-pointer opacity-40 hover:opacity-100 transition-opacity"
+        onClick={scrollToSpinner}
       >
-        <span className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-400">
+        <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#1a2b56]">
           Scroll
         </span>
-        <div className="w-px h-12 bg-linear-to-b from-gray-400 to-transparent" />
+        <div className="w-1 h-12 bg-gradient-to-b from-[#1a2b56] to-transparent rounded-full" />
       </motion.div>
     </section>
-  );
-}
-
-function FloatingCard({
-  img,
-  className,
-  delay,
-}: {
-  img: string;
-  className: string;
-  delay: number;
-}) {
-  return (
-    <motion.div
-      initial={{ opacity: 0, y: 40 }}
-      animate={{
-        opacity: 1,
-        y: [0, -15, 0], // The "Floating" loop
-      }}
-      transition={{
-        opacity: { delay, duration: 1 },
-        y: { repeat: Infinity, duration: 6, ease: "easeInOut", delay: delay },
-      }}
-      className={`absolute w-24 sm:w-36 md:w-48 lg:w-64 aspect-3/4 bg-white p-1.5 sm:p-2 md:p-3 shadow-xl md:shadow-2xl rounded-sm border-4 sm:border-6 md:border-10 border-white ${className}`}
-    >
-      <div className="w-full h-full bg-gray-100 overflow-hidden">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={img}
-          className="w-full h-full object-cover grayscale-[0.2] hover:grayscale-0 transition-all duration-700"
-          alt="Work"
-        />
-      </div>
-    </motion.div>
   );
 }

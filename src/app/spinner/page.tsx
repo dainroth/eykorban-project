@@ -59,14 +59,14 @@ export default function SpinnerPage() {
               description="The traditional spinning wheel experience."
               icon="🎡"
               color="#4ECDC4"
-              onClick={() => handleNavigate("/spinner/wheel_spinner")}
+              // onClick={() => handleNavigate("/spinner/wheel_spinner")}
             />
             <SelectionCard
               title="Slot Machine"
               description="A vertical rolling drum for quick picks."
               icon="🎰"
               color="#FF6B6B"
-              onClick={() => handleNavigate("/spinner/VerticalWheel")}
+              // onClick={() => handleNavigate("/spinner/VerticalWheel")}
             />
           </div>
         </motion.div>
@@ -80,19 +80,19 @@ function SelectionCard({
   description,
   icon,
   color,
-  onClick,
+  // onClick,
 }: {
   title: string;
   description: string;
   icon: string;
   color: string;
-  onClick: () => void;
+  // onClick: () => void;
 }) {
   return (
     <motion.button
       whileHover={{ y: -10 }}
       whileTap={{ scale: 0.98 }}
-      onClick={onClick}
+      // onClick={onClick}
       className="bg-white border-4 border-[#2D2D2D] p-8 rounded-[40px] text-left shadow-[12px_12px_0px_0px_rgba(45,45,45,1)] flex flex-col h-full group transition-all"
     >
       <div
