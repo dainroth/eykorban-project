@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 export default function SpinnerPage() {
   const router = useRouter();
@@ -57,16 +58,16 @@ export default function SpinnerPage() {
             <SelectionCard
               title="Classic Wheel"
               description="The traditional spinning wheel experience."
-              icon="🎡"
+              src="/assets/wheel.png"
               color="#4ECDC4"
-              // onClick={() => handleNavigate("/spinner/wheel_spinner")}
+              onClick={() => handleNavigate("/spinner/wheel_spinner")}
             />
             <SelectionCard
               title="Slot Machine"
               description="A vertical rolling drum for quick picks."
-              icon="🎰"
+              src="/assets/slot.png"
               color="#FF6B6B"
-              // onClick={() => handleNavigate("/spinner/VerticalWheel")}
+              onClick={() => handleNavigate("/spinner/VerticalWheel")}
             />
           </div>
         </motion.div>
@@ -78,28 +79,34 @@ export default function SpinnerPage() {
 function SelectionCard({
   title,
   description,
-  icon,
+  src,
   color,
-  // onClick,
+  onClick,
 }: {
   title: string;
   description: string;
-  icon: string;
+  src: string;
   color: string;
-  // onClick: () => void;
+  onClick: () => void;
 }) {
   return (
     <motion.button
       whileHover={{ y: -10 }}
       whileTap={{ scale: 0.98 }}
-      // onClick={onClick}
+      onClick={onClick}
       className="bg-white border-4 border-[#2D2D2D] p-8 rounded-[40px] text-left shadow-[12px_12px_0px_0px_rgba(45,45,45,1)] flex flex-col h-full group transition-all"
     >
       <div
         className="w-16 h-16 rounded-2xl flex items-center justify-center text-4xl mb-6 border-4 border-[#2D2D2D] shadow-[4px_4px_0px_0px_rgba(45,45,45,1)]"
         style={{ backgroundColor: color }}
       >
-        {icon}
+        <Image
+          src={src}
+          alt={title}
+          className=" object-contain"
+          width={35}
+          height={35}
+        />
       </div>
       <h3 className="font-slackey text-3xl text-[#2D2D2D] mb-4 group-hover:text-[#e67e56] transition-colors">
         {title}
