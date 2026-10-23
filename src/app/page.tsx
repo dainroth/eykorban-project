@@ -5,7 +5,7 @@ import SpinnerSelection from "@/components/spinner/SpinnerSelection";
 export default function Home() {
   return (
     <SmoothScroll>
-      <div className="bg-[#f7f6f3] min-h-[200vh] text-white selection:bg-blue-500/30">
+      <div className="bg-cream selection:bg-sun/60">
         <Hero />
         <SpinnerSelection />
       </div>

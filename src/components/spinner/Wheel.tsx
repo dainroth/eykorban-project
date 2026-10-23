@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "motion/react";
 import type { Entry } from "./types";
-import { WHEEL_COLORS } from "./constants";
+import { WHEEL_COLORS, WHEEL_SPIN_EASE, WHEEL_SPIN_SECONDS } from "./constants";
 
 export default function Wheel({
   entries,
@@ -28,7 +28,7 @@ export default function Wheel({
       <div className="w-75 h-75 sm:w-100 sm:h-100 md:w-125 md:h-125">
         <motion.div
           animate={{ rotate: rotation }}
-          transition={{ duration: 4, ease: [0.15, 0, 0.15, 1] }}
+          transition={{ duration: WHEEL_SPIN_SECONDS, ease: WHEEL_SPIN_EASE }}
           className="w-full h-full rounded-full border-12 border-ink shadow-[20px_20px_0px_0px_rgba(45,45,45,1)] bg-white overflow-hidden relative"
         >
           <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
@@ -45,14 +45,21 @@ export default function Wheel({
                   ? entry.name.substring(0, maxLength) + ".."
                   : entry.name;
 
+              const fill = WHEEL_COLORS[i % WHEEL_COLORS.length];
+
               return (
                 <g key={i}>
-                  <path
-                    d={`M 50 50 L ${x1} ${y1} A 50 50 0 0 1 ${x2} ${y2} Z`}
-                    fill={WHEEL_COLORS[i % WHEEL_COLORS.length]}
-                    stroke="white"
-                    strokeWidth="0.5"
-                  />
+                  {/* An arc whose start and end points match draws nothing, so one entry is a full circle */}
+                  {entries.length === 1 ? (
+                    <circle cx="50" cy="50" r="50" fill={fill} />
+                  ) : (
+                    <path
+                      d={`M 50 50 L ${x1} ${y1} A 50 50 0 0 1 ${x2} ${y2} Z`}
+                      fill={fill}
+                      stroke="white"
+                      strokeWidth="0.5"
+                    />
+                  )}
                   <text
                     x="92"
                     y="50"

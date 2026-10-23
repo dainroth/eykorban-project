@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
-import { motion, useMotionValue, useSpring, animate } from "motion/react";
+import { flushSync } from "react-dom";
+import { motion, useMotionValue, animate } from "motion/react";
 import { useSpinnerEntries } from "@/hooks/useSpinnerEntries";
 import { useWinnerConfetti } from "@/hooks/useWinnerConfetti";
 import SpinnerModeToggle from "./SpinnerModeToggle";
@@ -14,7 +15,9 @@ import {
   SLOT_CONFETTI_COLORS,
   SLOT_ITEM_HEIGHT,
   SLOT_LANDING_BUFFER,
+  SLOT_SPIN_EASE,
   SLOT_SPIN_ITEMS,
+  SLOT_SPIN_SECONDS,
   SLOT_STORAGE,
 } from "./constants";
 
@@ -22,8 +25,21 @@ interface DisplayItem extends Entry {
   actualIndex: number;
 }
 
-const INITIAL_REEL_LENGTH = 12;
-const INITIAL_REEL_Y = -(5 * SLOT_ITEM_HEIGHT) + SLOT_CENTER_OFFSET;
+// The resting reel: REEL_LENGTH items with the one at REEL_CENTER_INDEX on the win line
+const REEL_LENGTH = 12;
+const REEL_CENTER_INDEX = 5;
+const REEL_REST_Y = -(REEL_CENTER_INDEX * SLOT_ITEM_HEIGHT) + SLOT_CENTER_OFFSET;
+
+const mod = (a: number, n: number) => ((a % n) + n) % n;
+
+/** A resting reel with source[centerIdx] on the win line */
+function buildRestingReel(source: Entry[], centerIdx: number) {
+  return buildOrderedItems(
+    source,
+    REEL_LENGTH,
+    mod(centerIdx - REEL_CENTER_INDEX, source.length),
+  );
+}
 
 // Cycle through source items in order, wrapping around
 function buildOrderedItems(
@@ -39,7 +55,7 @@ function buildOrderedItems(
   return pool;
 }
 
-// Appends ordered items ending exactly on the winner
+// Appends items that keep the reel's order and naturally arrive at the winner
 function appendSpinItems(
   existing: DisplayItem[],
   source: Entry[],
@@ -47,23 +63,26 @@ function appendSpinItems(
 ): { newPool: DisplayItem[]; winnerAt: number } {
   // Continue sequentially from where the pool last stopped
   const lastIdx =
-    existing.length > 0 ? existing[existing.length - 1].actualIndex : 0;
+    existing.length > 0
+      ? existing[existing.length - 1].actualIndex
+      : source.length - 1;
 
-  const filler = buildOrderedItems(source, SLOT_SPIN_ITEMS, lastIdx + 1);
+  // Roll at least SLOT_SPIN_ITEMS, plus however many more it takes for the
+  // sequence to reach the winner — no item is ever skipped or swapped in
+  const steps =
+    SLOT_SPIN_ITEMS + mod(winnerIdx - lastIdx - SLOT_SPIN_ITEMS, source.length);
 
-  // Force the last filler slot to be the winner
-  filler[SLOT_SPIN_ITEMS - 1] = { ...source[winnerIdx], actualIndex: winnerIdx };
-
-  // A few ordered items after the winner
-  const afterWinner = buildOrderedItems(
+  // ...plus a few items after the winner so the window isn't empty below it
+  const spinItems = buildOrderedItems(
     source,
-    SLOT_LANDING_BUFFER,
-    winnerIdx + 1,
+    steps + SLOT_LANDING_BUFFER,
+    lastIdx + 1,
   );
 
-  const newPool = [...existing, ...filler, ...afterWinner];
-  const winnerAt = existing.length + SLOT_SPIN_ITEMS - 1;
-  return { newPool, winnerAt };
+  return {
+    newPool: [...existing, ...spinItems],
+    winnerAt: existing.length + steps - 1,
+  };
 }
 
 export default function SlotMachine() {
@@ -71,13 +90,12 @@ export default function SlotMachine() {
   const [winner, setWinner] = useState<Winner | null>(null);
   const [displayItems, setDisplayItems] = useState<DisplayItem[]>([]);
 
-  const y = useMotionValue(0);
-  const springY = useSpring(y, { stiffness: 30, damping: 18 });
+  const y = useMotionValue(REEL_REST_Y);
 
-  const resetReel = (source: Entry[]) => {
+  const resetReel = (source: Entry[], centerIdx = 0) => {
     if (source.length > 0) {
-      setDisplayItems(buildOrderedItems(source, INITIAL_REEL_LENGTH, 0));
-      y.set(INITIAL_REEL_Y);
+      setDisplayItems(buildRestingReel(source, centerIdx));
+      y.set(REEL_REST_Y);
     } else {
       setDisplayItems([]);
     }
@@ -98,7 +116,8 @@ export default function SlotMachine() {
   const handleAdd = (name: string) => {
     const next = addEntry(name);
     if (!next) return false;
-    if (displayItems.length === 0) resetReel(next);
+    // Rebuild so the new entry actually shows up on the reel
+    resetReel(next);
     return true;
   };
 
@@ -126,12 +145,16 @@ export default function SlotMachine() {
     // Let the new items render before animating
     await new Promise((r) => setTimeout(r, 16));
 
+    // A single animation drives the reel, so it has visually stopped when this resolves
     await animate(y, targetY, {
-      type: "spring",
-      stiffness: 25,
-      damping: 22,
-      restDelta: 0.01,
+      duration: SLOT_SPIN_SECONDS,
+      ease: SLOT_SPIN_EASE,
     });
+
+    // Swap the long spin pool for a short resting reel that looks identical
+    // (same items around the win line), so the DOM doesn't grow every spin
+    flushSync(() => setDisplayItems(buildRestingReel(entries, winnerIndex)));
+    y.set(REEL_REST_Y);
 
     setIsSpinning(false);
     setWinner(toWinner(selected, winnerIndex));
@@ -155,6 +178,7 @@ export default function SlotMachine() {
           <EntryList
             entries={entries}
             placeholder="Add Category..."
+            disabled={isSpinning}
             onAdd={handleAdd}
             onRemove={handleRemove}
             onAddSubItem={addSubItem}
@@ -164,7 +188,7 @@ export default function SlotMachine() {
 
         {/* RIGHT: Slot Machine */}
         <div className="order-1 lg:order-2 flex flex-col items-center mb-10">
-          <SlotReel items={displayItems} y={springY} isSpinning={isSpinning} />
+          <SlotReel items={displayItems} y={y} isSpinning={isSpinning} />
 
           <button
             onClick={spin}

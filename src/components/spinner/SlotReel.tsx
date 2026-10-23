@@ -20,7 +20,11 @@ export default function SlotReel({
 }) {
   return (
     <div className="relative">
-      <div className="absolute top-1/2 left-0 w-full h-11 bg-coral/30 -translate-y-1/2 z-20 pointer-events-none" />
+      {/* Win line — exactly one item tall so the result sits inside it */}
+      <div
+        style={{ height: SLOT_ITEM_HEIGHT }}
+        className="absolute top-1/2 left-0 w-full bg-coral/30 -translate-y-1/2 z-20 pointer-events-none"
+      />
 
       <motion.div
         animate={{ x: isSpinning ? -8 : 4 }}
@@ -35,12 +39,16 @@ export default function SlotReel({
         <div className="w-6 h-6 bg-coral border-4 border-ink rotate-45 rounded-sm shadow-[3px_3px_0px_0px_rgba(45,45,45,1)]" />
       </motion.div>
 
+      {/* box-content: the height is the inner window, so the border doesn't push the centre off */}
       <div
         style={{ height: SLOT_VISIBLE_HEIGHT }}
-        className="w-72 md:w-100 overflow-hidden bg-[#1a1a2e] border-8 border-ink rounded-[40px] shadow-[15px_15px_0px_0px_rgba(45,45,45,1)] relative"
+        className="box-content w-72 md:w-100 overflow-hidden bg-[#1a1a2e] border-8 border-ink rounded-[40px] shadow-[15px_15px_0px_0px_rgba(45,45,45,1)] relative"
       >
         <div className="absolute inset-0 bg-linear-to-b from-black/60 via-transparent to-black/60 z-10 pointer-events-none" />
-        <div className="absolute top-1/2 left-0 w-full h-16 -translate-y-1/2 border-y-2 border-white/10 bg-white/5 z-0" />
+        <div
+          style={{ height: SLOT_ITEM_HEIGHT }}
+          className="absolute top-1/2 left-0 w-full -translate-y-1/2 border-y-2 border-white/10 bg-white/5 z-0"
+        />
 
         <motion.div style={{ y }} className="flex flex-col items-center">
           {items.map((item, i) => (
