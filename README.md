@@ -1,38 +1,70 @@
-# eykorban-project
+# Ey kor ban
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+_Spin it, win it!_ A playful decision maker: add your options, then spin a wheel or pull a slot-machine lever and let fate decide.
 
-## Getting Started
+Built with Next.js (App Router), React 19, Tailwind CSS v4, Motion and shadcn/ui.
 
-First, run the development server:
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
+bun install
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| Script      | What it does             |
+| ----------- | ------------------------ |
+| `bun dev`   | Start the dev server     |
+| `bun run build` | Production build     |
+| `bun start` | Serve the production build |
+| `bun run lint`  | Run ESLint           |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Routes
 
-## Learn More
+| Path             | Page                                   |
+| ---------------- | -------------------------------------- |
+| `/`              | Home — hero + spinner picker           |
+| `/spinner`       | Spinner picker on its own              |
+| `/spinner/wheel` | Classic spinning wheel                 |
+| `/spinner/slot`  | Slot machine                           |
+| `/about-us`      | Team, support info and roadmap         |
+| `/work`          | Partner projects                       |
 
-To learn more about Next.js, take a look at the following resources:
+## Project structure
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```
+src/
+  app/                  Routes only — thin page.tsx files that export metadata
+  components/
+    layout/             Header, Footer (rendered once in app/layout.tsx)
+    providers/          Client-side wrappers (SmoothScroll)
+    home/               Home page sections
+    about/              About page sections
+    work/               Works page sections
+    spinner/            Wheel + slot machine and their shared pieces
+    ui/                 shadcn/ui components
+  hooks/                Reusable hooks (entries + localStorage, confetti)
+  data/                 Static content (team, projects, roadmap)
+  lib/                  Utilities
+public/assets/          Images
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Import from `src` with the `@/` alias, e.g. `import Header from "@/components/layout/Header"`.
 
-## Deploy on Vercel
+## Styling
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Brand colors are Tailwind theme tokens defined in `src/app/globals.css`, so use them as regular classes (`bg-ink`, `text-navy`, `border-mint/30`):
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Token       | Hex       |
+| ----------- | --------- |
+| `ink`       | `#2D2D2D` |
+| `mint`      | `#4ECDC4` |
+| `coral`     | `#FF6B6B` |
+| `sun`       | `#EEB211` |
+| `navy`      | `#1A2B56` |
+| `navy-deep` | `#091F5B` |
+| `crimson`   | `#D50F25` |
+| `tangerine` | `#E67E56` |
+| `cream`     | `#FCF9F3` |
+| `butter`    | `#FFF9E6` |
