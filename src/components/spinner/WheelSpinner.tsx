@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { useSpinnerEntries } from "@/hooks/useSpinnerEntries";
 import { useWinnerConfetti } from "@/hooks/useWinnerConfetti";
@@ -9,9 +9,11 @@ import EntryList from "./EntryList";
 import Wheel from "./Wheel";
 import WinnerModal from "./WinnerModal";
 import { toWinner, type Winner } from "./types";
+import { getLandingRotation } from "./wheelMath";
 import {
   WHEEL_CONFETTI_COLORS,
   WHEEL_MAX_ENTRIES,
+  WHEEL_SPIN_SECONDS,
   WHEEL_STORAGE,
 } from "./constants";
 
@@ -31,8 +33,12 @@ export default function WheelSpinner() {
   const [rotation, setRotation] = useState(0);
   const [isSpinning, setIsSpinning] = useState(false);
   const [winner, setWinner] = useState<Winner | null>(null);
+  const spinTimeout = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   useWinnerConfetti(winner, WHEEL_CONFETTI_COLORS);
+
+  // Don't reveal a winner after the user has left the page
+  useEffect(() => () => clearTimeout(spinTimeout.current), []);
 
   const spinWheel = () => {
     if (isSpinning || entries.length < 1) return;
@@ -41,25 +47,12 @@ export default function WheelSpinner() {
 
     // Pick the winner first, then calculate where the wheel needs to stop
     const winnerIndex = Math.floor(Math.random() * entries.length);
-    const sliceDeg = 360 / entries.length;
+    setRotation(getLandingRotation(rotation, entries.length, winnerIndex));
 
-    // The pointer sits at the top. The SVG is rotated -90deg so slice 0 starts
-    // at the left. We need the CENTER of the winning slice to align with the top pointer.
-    // Each slice i spans [i * sliceDeg, (i+1) * sliceDeg] in the SVG's rotated frame.
-    // To land slice center at top (pointer at 0deg visual), we rotate to:
-    //   -(winnerIndex * sliceDeg + sliceDeg / 2)
-    // but we also need to cancel out accumulated rotation from previous spins.
-    const currentAngle = rotation % 360;
-    const targetAngle = -(winnerIndex * sliceDeg + sliceDeg / 2);
-    // How many degrees to add so we land correctly, plus at least 5 full spins
-    const delta = (((targetAngle - currentAngle) % 360) + 360) % 360;
-    const fullSpins = (5 + Math.floor(Math.random() * 3)) * 360;
-    setRotation(rotation + fullSpins + delta);
-
-    setTimeout(() => {
+    spinTimeout.current = setTimeout(() => {
       setIsSpinning(false);
       setWinner(toWinner(entries[winnerIndex], winnerIndex));
-    }, 4000);
+    }, WHEEL_SPIN_SECONDS * 1000);
   };
 
   return (
@@ -81,6 +74,8 @@ export default function WheelSpinner() {
           <EntryList
             entries={entries}
             placeholder="Add name..."
+            maxEntries={WHEEL_MAX_ENTRIES}
+            disabled={isSpinning}
             onAdd={(name) => addEntry(name) !== null}
             onRemove={removeEntry}
             onAddSubItem={addSubItem}

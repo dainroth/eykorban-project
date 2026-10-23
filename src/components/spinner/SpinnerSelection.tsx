@@ -31,7 +31,7 @@ export default function SpinnerSelection() {
             <motion.span
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="bg-sun border-2 border-ink px-4 py-1 rounded-full font-bold text-xs uppercase tracking-widest shadow-[3px_3px_0px_0px_rgba(45,45,45,1)] mb-6 inline-block"
+              className="bg-sun text-ink border-2 border-ink px-4 py-1 rounded-full font-bold text-xs uppercase tracking-widest shadow-[3px_3px_0px_0px_rgba(45,45,45,1)] mb-6 inline-block"
             >
               Decision Tools
             </motion.span>
