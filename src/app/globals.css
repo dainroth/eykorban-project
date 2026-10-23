@@ -1,12 +1,27 @@
-/* Slackey font utility */
-.font-slackey {
-  font-family: var(--font-slackey), cursive;
-}
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
 @custom-variant dark (&:is(.dark *));
+
+/* Slackey font utility */
+@utility font-slackey {
+  font-family: var(--font-slackey), cursive;
+}
+
+/* Brand palette — use as bg-ink, text-navy, border-mint/30, etc. */
+@theme {
+  --color-ink: #2d2d2d;
+  --color-mint: #4ecdc4;
+  --color-coral: #ff6b6b;
+  --color-sun: #eeb211;
+  --color-navy: #1a2b56;
+  --color-navy-deep: #091f5b;
+  --color-crimson: #d50f25;
+  --color-tangerine: #e67e56;
+  --color-cream: #fcf9f3;
+  --color-butter: #fff9e6;
+}
 
 @theme inline {
   --color-background: var(--background);
